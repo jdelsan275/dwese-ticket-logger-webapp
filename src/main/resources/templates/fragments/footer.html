@@ -1,0 +1,10 @@
+!-- src/main/resources/templates/fragments/footer.html -->
+<footer th:fragment="footer" class="footer mt-auto py-3 bg-light" xmlns:th="http://www.w3.org/1999/xhtml">
+    <div class="container">
+       <span class="text-muted" th:text="#{msg.footer}">IES ALIXAR. DAW2. Desarrollo Web Entorno Servidor. Jesús Delgado</span>
+    </div>
+</footer>
+<!-- Incluir los scripts de boostrap -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/js/bootstrap.bundle.min.js"></script>
+<!-- Incluir tu archivo JavaScript personalizado -->
+<script th:src="@{/js/scripts.js}" xmlns:th="http://www.w3.org/1999/xhtml"></script>

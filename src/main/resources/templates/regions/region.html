@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head ('Ticket Logger - Listado de Comunidades Autónomas')}"></head>
+<body>
+
+<!-- Incluir el fragmento del header -->
+<header th:replace="~{fragments/header :: header}"></header>
+
+<main class="container contenido">
+    <h1 th:text="#{msg.region.title}"></h1>
+
+    <!-- Muestra un mensaje de error si hay algún problema -->
+    <div th:if="${errorMessage}" class="alert alert-danger">
+        <p th:text="${errorMessage}"></p>
+    </div>
+
+    <!-- Muestra la lista de regiones en una tabla -->
+    <table class="table table-bordered mt-3">
+        <thead>
+        <tr>
+            <th th:text="#{msg.region.id}"></th>
+            <th th:text="#{msg.region.code}"></th>
+            <th th:text="#{msg.region.name}"></th>
+            <th th:text="#{msg.region.actions}"></th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="region : ${listRegions}">
+            <td th:text="${region.id}"></td>
+            <td th:text="${region.code}"></td>
+            <td th:text="${region.name}"></td>
+            <td>
+                <!-- Botón para editar -->
+                <a th:href="@{/regions/edit(id=${region.id})}" class="btn btn-primary btn-sm" th:text="#{msg.region.edit}"></a>
+                <!-- Botón para eliminar -->
+                <form th:action="@{/regions/delete}" method="post" class="d-inline">
+                    <input type="hidden" name="id" th:value="${region.id}"/>
+                    <button type="submit" class="btn btn-danger btn-sm"
+                            th:attr="data-confirm=#{msg.region.confirm}"
+                            onclick="return confirm(this.dataset.confirm);"
+                            th:text="#{msg.region.delete}">
+                    </button>
+                </form>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+
+    <!-- Botón para añadir una nueva región -->
+    <a th:href="@{/regions/new}" class="btn btn-success mt-3" th:text="#{msg.region.add}"></a>
+
+    <!-- Volver a la página principal -->
+    <a href="#" th:href="@{/}" class="btn btn-secondary mt-3" th:text="#{msg.region.returnback}"></a>
+</main>
+
+<!-- Incluir el fragmento del footer -->
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+
+</body>
+</html>
