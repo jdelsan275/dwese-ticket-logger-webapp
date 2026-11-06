@@ -69,7 +69,7 @@ public class RegionDAOImpl implements RegionDAO {
      * @param id ID de la región a eliminar
      */
     @Override
-    public void deleteRegion(Long id) {
+    public void deleteRegion(long id) {
         logger.info("Deleting region with id: {}", id);
         String sql = "DELETE FROM regions WHERE id = ?";
         int rowsAffected = jdbcTemplate.update(sql, id);
@@ -82,7 +82,7 @@ public class RegionDAOImpl implements RegionDAO {
      * @return Región encontrada o null si no existe
      */
     @Override
-    public Region getRegionById(Long id) {
+    public Region getRegionById(long id) {
         logger.info("Retrieving region by id: {}", id);
         String sql = "SELECT * FROM regions WHERE id = ?";
         try {
@@ -125,7 +125,7 @@ public class RegionDAOImpl implements RegionDAO {
      *         false de lo contrario.
      */
     @Override
-    public boolean existsRegionByCodeAndNotId(String code, Long id) {
+    public boolean existsRegionByCodeAndNotId(String code, long id) {
         logger.info("Checking if region with code: {} exists excluding id: {}",
                 code, id);
         String sql = "SELECT COUNT(*) FROM regions WHERE UPPER(code) = ? AND id != ?";
