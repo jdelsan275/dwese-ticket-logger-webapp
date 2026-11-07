@@ -5,11 +5,11 @@ import java.sql.SQLException;
 import java.util.List;
 
 public interface RegionDAO {
-    List<Region> listAllRegions() throws SQLException;
-    void insertRegion(Region region) throws SQLException;
-    void updateRegion(Region region) throws SQLException;
-    void deleteRegion(long id) throws SQLException;
-    Region getRegionById(long id) throws SQLException;
-    boolean existsRegionByCode(String code) throws SQLException;
-    boolean existsRegionByCodeAndNotId(String code, long id) throws SQLException;
+    List<Region> listAllRegions();
+    void insertRegion(Region region);
+    void updateRegion(Region region);
+    void deleteRegion(long id);
+    Region getRegionById(long id);
+    boolean existsRegionByCode(String code);
+    boolean existsRegionByCodeAndNotId(String code, long id);
 }
