@@ -41,6 +41,9 @@ public class Region {
     @OneToMany(mappedBy = "region", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
     private List<Province> provinces;
 
+    @Column(name = "image")
+    private String image;
+
     /**
      * Este es un constructor personalizado que no incluye el campo `id`.
      * Se utiliza para crear instancias de `Region` cuando no es necesario o no se conoce el `id` de la región

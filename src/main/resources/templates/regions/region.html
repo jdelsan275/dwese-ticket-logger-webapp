@@ -30,6 +30,13 @@
             <td th:text="${region.code}"></td>
             <td th:text="${region.name}"></td>
             <td>
+                <img th:if="${region.image != null}"
+                     th:src="@{'/uploads/' + ${region.image}}"
+                     th:alt="${region.name}"
+                     style="width: 100px; height: 100px; object-fit: cover;" />
+                <span th:if="${region.image == null}" th:text="#{msg.region.noImage}"></span>
+            </td>
+            <td>
                 <!-- Botón para editar -->
                 <a th:href="@{/regions/edit(id=${region.id})}" class="btn btn-primary btn-sm" th:text="#{msg.region.edit}"></a>
                 <!-- Botón para eliminar -->

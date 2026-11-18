@@ -4,6 +4,7 @@ import jakarta.validation.Valid;
 import org.alixar.daw2.jesusdelgado.dwese_ticket_logger_webapp.dao.RegionDAO;
 import org.alixar.daw2.jesusdelgado.dwese_ticket_logger_webapp.entities.Region;
 
+import org.alixar.daw2.jesusdelgado.dwese_ticket_logger_webapp.services.FileStorageService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -12,6 +13,7 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import org.springframework.dao.DataAccessException;
@@ -39,6 +41,9 @@ public class RegionController {
     @Autowired
     private MessageSource messageSource;
 
+    @Autowired
+    private FileStorageService fileStorageService;
+
     /**
      * Lista todas las regiones y las pasa como atributo al modelo para que sean
      * accesibles en la vista `region.html`.
@@ -54,7 +59,7 @@ public class RegionController {
         try {
             listRegions = regionDAO.listAllRegions();
             logger.info("Se han cargado {} regiones.", listRegions.size());
-        } catch (DataAccessException | SQLException e) {
+        } catch (DataAccessException e) {
             logger.error("Error al listar las regiones: {}", e.getMessage());
             model.addAttribute("errorMessage", "Error al listar las regiones.");
         }
@@ -91,7 +96,7 @@ public class RegionController {
             if (region == null) {
                 logger.warn("No se encontró la región con ID {}", id);
             }
-        } catch (DataAccessException | SQLException e) {
+        } catch (DataAccessException e) {
             logger.error("Error al obtener la región con ID {}: {}", id,
                     e.getMessage());
             model.addAttribute("errorMessage", "Error al obtener la región.");
@@ -109,7 +114,7 @@ public class RegionController {
      */
     @PostMapping("/insert")
     public String insertRegion(@Valid @ModelAttribute("region") Region region,
-                               BindingResult result, RedirectAttributes redirectAttributes, Locale locale) {
+                               BindingResult result, @RequestParam("imageFile") MultipartFile imageFile, RedirectAttributes redirectAttributes, Locale locale) {
         logger.info("Insertando nueva región con código {}", region.getCode());
         try {
             if (result.hasErrors()) {
@@ -123,9 +128,19 @@ public class RegionController {
                 redirectAttributes.addFlashAttribute("errorMessage", errorMessage);
                 return "redirect:/regions/new";
             }
+            // Guardar la imagen subida
+            if (!imageFile.isEmpty()) {
+                String fileName = fileStorageService.saveFile(imageFile);
+                if (fileName != null) {
+                    region.setImage(fileName); // Guardar el nombre del archivo en la entidad
+                } else {
+                    redirectAttributes.addFlashAttribute("errorMessage", "Error al guardar la imagen.");
+                    return "redirect:/regions/new";
+                }
+            }
             regionDAO.insertRegion(region);
             logger.info("Región {} insertada con éxito.", region.getCode());
-        } catch (DataAccessException | SQLException e) {
+        } catch (DataAccessException e) {
             logger.error("Error al insertar la región {}: {}", region.getCode(),
                     e.getMessage());
             String errorMessage = messageSource.getMessage(
@@ -144,7 +159,7 @@ public class RegionController {
      */
     @PostMapping("/update")
     public String updateRegion(@Valid @ModelAttribute("region") Region region,
-                               BindingResult result, RedirectAttributes redirectAttributes, Locale locale) {
+                               BindingResult result, @RequestParam("imageFile") MultipartFile imageFile, RedirectAttributes redirectAttributes, Locale locale) {
         logger.info("Actualizando región con ID {}", region.getId());
         try {
             if (result.hasErrors()) {
@@ -158,10 +173,20 @@ public class RegionController {
                 redirectAttributes.addFlashAttribute("errorMessage", errorMessage);
                 return "redirect:/regions/edit?id=" + region.getId();
             }
+            // Guardar la imagen subida
+            if (!imageFile.isEmpty()) {
+                String fileName = fileStorageService.saveFile(imageFile);
+                if (fileName != null) {
+                    region.setImage(fileName); // Guardar el nombre del archivo en la entidad
+                } else {
+                    redirectAttributes.addFlashAttribute("errorMessage", "Error al guardar la imagen.");
+                    return "redirect:/regions/edit?id=" + region.getId();
+                }
+            }
             regionDAO.updateRegion(region);
             logger.info("Región con ID {} actualizada con éxito.",
                     region.getId());
-        } catch (DataAccessException | SQLException e) {
+        } catch (DataAccessException e) {
             logger.error("Error al actualizar la región con ID {}: {}",
                     region.getId(), e.getMessage());
             String errorMessage = messageSource.getMessage(
@@ -179,18 +204,20 @@ public class RegionController {
      * @return Redirección a la lista de regiones.
      */
     @PostMapping("/delete")
-    public String deleteRegion(@RequestParam("id") long id, RedirectAttributes
+    public String deleteRegion(@RequestParam("id") long id, Region region, RedirectAttributes
             redirectAttributes) {
         logger.info("Eliminando región con ID {}", id);
         try {
             regionDAO.deleteRegion(id);
+            // Eliminar la imagen asociada a la región si existe
+            if (region.getImage() != null && !region.getImage().isEmpty()) {
+                fileStorageService.deleteFile(region.getImage());
+            }
             logger.info("Región con ID {} eliminada con éxito.", id);
         } catch (DataAccessException e) {
             logger.error("Error al eliminar la región con ID {}: {}", id,
                     e.getMessage());
             redirectAttributes.addFlashAttribute("errorMessage", "Error al eliminar la región.");
-        } catch (SQLException e) {
-            throw new RuntimeException(e);
         }
         return "redirect:/regions"; // Redirigir a la lista de regiones
     }

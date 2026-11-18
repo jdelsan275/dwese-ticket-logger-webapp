@@ -14,7 +14,7 @@
         <p th:text="${errorMessage}"></p>
     </div>
 
-    <form th:action="${region.id == null} ? @{/regions/insert} : @{/regions/update}"
+    <form th:action="${region.id == null} ? @{/regions/insert} : @{/regions/update}" enctype="multipart/form-data"
           th:object="${region}" method="post" class="mt-4">
         <input type="hidden" th:field="*{id}" />
 
@@ -28,6 +28,11 @@
             <label for="name" class="form-label" th:text="#{msg.region-form.name}"></label>
             <input type="text" th:field="*{name}" id="name" class="form-control" />
             <div th:if="${#fields.hasErrors('name')}" class="text-danger" th:errors="*{name}"></div>
+        </div>
+
+        <div class="mb-3">
+            <label for="imageFile" class="form-label" th:text="#{msg.region-form.image}"></label>
+            <input type="file" name="imageFile" id="imageFile" class="form-control" accept="image/*"/>
         </div>
 
         <button type="submit" class="btn btn-primary" th:text="${region.id == null} ? #{msg.region-form.create} : #{msg.region-form.update}"></button>
