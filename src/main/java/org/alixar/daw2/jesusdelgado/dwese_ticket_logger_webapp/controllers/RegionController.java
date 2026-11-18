@@ -83,7 +83,7 @@ public class RegionController {
      * @return El nombre de la plantilla Thymeleaf para el formulario.
      */
     @GetMapping("/edit")
-    public String showEditForm(@RequestParam("id") Long id, Model model) {
+    public String showEditForm(@RequestParam("id") long id, Model model) {
         logger.info("Mostrando formulario de edición para la región con ID {}", id);
         Region region = null;
         try {
@@ -179,7 +179,7 @@ public class RegionController {
      * @return Redirección a la lista de regiones.
      */
     @PostMapping("/delete")
-    public String deleteRegion(@RequestParam("id") Long id, RedirectAttributes
+    public String deleteRegion(@RequestParam("id") long id, RedirectAttributes
             redirectAttributes) {
         logger.info("Eliminando región con ID {}", id);
         try {

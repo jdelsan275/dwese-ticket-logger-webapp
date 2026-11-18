@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Ticket Logger - Insertar/Actualizar Provincia')}"></head>
+<body>
+<!-- Incluir el fragmento del header -->
+<header th:replace="~{fragments/header :: header}"></header>
+
+<main class="container contenido">
+    <h1 th:text="${province.id == null} ? #{msg.province-form.add} : #{msg.province-form.edit}"></h1>
+
+    <!-- Muestra un mensaje de error si hay algún problema -->
+    <div th:if="${errorMessage}" class="alert alert-danger">
+        <p th:text="${errorMessage}"></p>
+    </div>
+
+    <form th:action="${province.id == null} ? @{/provinces/insert} : @{/provinces/update}"
+          th:object="${province}" method="post" class="mt-4">
+        <input type="hidden" th:field="*{id}" />
+
+        <div class="mb-3">
+            <label for="code" class="form-label" th:text="#{msg.province-form.code}"></label>
+            <input type="text" th:field="*{code}" id="code" class="form-control" />
+            <div th:if="${#fields.hasErrors('code')}" class="text-danger" th:errors="*{code}"></div>
+        </div>
+
+        <div class="mb-3">
+            <label for="name" class="form-label" th:text="#{msg.province-form.name}"></label>
+            <input type="text" th:field="*{name}" id="name" class="form-control" />
+            <div th:if="${#fields.hasErrors('name')}" class="text-danger" th:errors="*{name}"></div>
+        </div>
+
+        <!-- Desplegable de regiones: se envía solo el id (region.id) y Spring lo guarda en province.region -->
+        <div class="mb-3">
+            <label for="region" class="form-label" th:text="#{msg.province-form.region}"></label>
+            <select th:field="*{region.id}" id="region" class="form-select">
+                <option value="" th:text="#{msg.province-form.select-region}"></option>
+                <option th:each="region : ${listRegions}"
+                        th:value="${region.id}"
+                        th:text="${region.code + ' - ' + region.name}"></option>
+            </select>
+            <div th:if="${#fields.hasErrors('region.id')}" class="text-danger" th:errors="*{region.id}"></div>
+        </div>
+
+        <button type="submit" class="btn btn-primary" th:text="${province.id == null} ? #{msg.province-form.create} : #{msg.province-form.update}"></button>
+    </form>
+
+    <!-- Volver a la lista de provincias -->
+    <a href="#" th:href="@{/provinces}" class="btn btn-secondary mt-3" th:text="#{msg.province-form.returnback}"></a>
+</main>
+
+<!-- Incluir el fragmento del footer -->
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+</body>
+</html>

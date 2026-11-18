@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Ticket Logger - Listado de Provincias')}"></head>
+<body>
+
+<!-- Incluir el fragmento del header -->
+<header th:replace="~{fragments/header :: header}"></header>
+
+<main class="container contenido">
+    <h1 th:text="#{msg.province.title}"></h1>
+
+    <!-- Muestra un mensaje de error si hay algún problema -->
+    <div th:if="${errorMessage}" class="alert alert-danger">
+        <p th:text="${errorMessage}"></p>
+    </div>
+
+    <!-- Mensaje si no hay provincias -->
+    <p th:if="${listProvinces != null and #lists.isEmpty(listProvinces)}" class="mt-3" th:text="#{msg.province.empty}"></p>
+
+    <!-- Muestra la lista de provincias en una tabla -->
+    <table th:if="${listProvinces != null and !#lists.isEmpty(listProvinces)}" class="table table-bordered mt-3">
+        <thead>
+        <tr>
+            <th th:text="#{msg.province.id}"></th>
+            <th th:text="#{msg.province.code}"></th>
+            <th th:text="#{msg.province.name}"></th>
+            <th th:text="#{msg.province.region}"></th>
+            <th th:text="#{msg.province.actions}"></th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="province : ${listProvinces}">
+            <td th:text="${province.id}"></td>
+            <td th:text="${province.code}"></td>
+            <td th:text="${province.name}"></td>
+            <td th:text="${province.region.name}"></td>
+            <td>
+                <!-- Botón para editar -->
+                <a th:href="@{/provinces/edit(id=${province.id})}" class="btn btn-primary btn-sm" th:text="#{msg.province.edit}"></a>
+                <!-- Botón para eliminar -->
+                <form th:action="@{/provinces/delete}" method="post" class="d-inline">
+                    <input type="hidden" name="id" th:value="${province.id}"/>
+                    <button type="submit" class="btn btn-danger btn-sm"
+                            th:attr="data-confirm=#{msg.province.confirm}"
+                            onclick="return confirm(this.dataset.confirm);"
+                            th:text="#{msg.province.delete}"></button>
+                </form>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+
+    <!-- Botón para añadir una nueva provincia -->
+    <a th:href="@{/provinces/new}" class="btn btn-success mt-3" th:text="#{msg.province.add}"></a>
+    <!-- Volver a la página principal -->
+    <a href="#" th:href="@{/}" class="btn btn-secondary mt-3" th:text="#{msg.province.returnback}"></a>
+</main>
+
+<!-- Incluir el fragmento del footer -->
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+
+</body>
+</html>
