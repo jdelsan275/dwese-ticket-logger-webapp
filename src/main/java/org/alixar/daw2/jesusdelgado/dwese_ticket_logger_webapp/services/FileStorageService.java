@@ -20,7 +20,7 @@ public class FileStorageService {
     private static final Logger logger = LoggerFactory.getLogger(FileStorageService.class);
 
     // Variable de entorno para la ruta de almacenamiento
-    @Value("${APP_UPLOAD_PATH}")
+    @Value("${UPLOAD_PATH}")
     private String uploadPath;
 
     private static final List<String> EXTENSIONES_PERMITIDAS = List.of("jpg", "jpeg", "png", "gif");
@@ -35,7 +35,7 @@ public class FileStorageService {
         try {
             // Generar un nombre único para el archivo
             String fileExtension = getFileExtension(file.getOriginalFilename());
-            if (EXTENSIONES_PERMITIDAS.contains(fileExtension.toLowerCase())) {
+            if (!EXTENSIONES_PERMITIDAS.contains(fileExtension.toLowerCase())) {
                 logger.error("Extensión de archivo no permitida: {}", fileExtension);
                 return null;
             }
