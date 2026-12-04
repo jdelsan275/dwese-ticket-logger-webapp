@@ -14,22 +14,51 @@
         <p th:text="${errorMessage}"></p>
     </div>
 
+    <!-- Formulario de búsqueda: filtra por nombre y/o región, manteniendo el filtro en la URL -->
+    <form th:action="@{/provinces}" method="get" class="row g-2 mt-3 mb-3">
+        <div class="col-auto">
+            <input type="text" name="name" th:value="${name}" class="form-control"
+                   th:placeholder="#{msg.province.name}"/>
+        </div>
+        <div class="col-auto">
+            <select name="regionId" class="form-select">
+                <option value="" th:text="#{msg.province.allRegions}"></option>
+                <option th:each="region : ${listRegions}"
+                        th:value="${region.id}" th:text="${region.name}"
+                        th:selected="${region.id == regionId}"></option>
+            </select>
+        </div>
+        <div class="col-auto">
+            <button type="submit" class="btn btn-primary" th:text="#{msg.province.search}"></button>
+        </div>
+    </form>
+
     <!-- Mensaje si no hay provincias -->
-    <p th:if="${listProvinces != null and #lists.isEmpty(listProvinces)}" class="mt-3" th:text="#{msg.province.empty}"></p>
+    <p th:if="${pageProvinces != null and pageProvinces.isEmpty()}" class="mt-3" th:text="#{msg.province.empty}"></p>
 
     <!-- Muestra la lista de provincias en una tabla -->
-    <table th:if="${listProvinces != null and !#lists.isEmpty(listProvinces)}" class="table table-bordered mt-3">
+    <table th:if="${pageProvinces != null and !pageProvinces.empty}" class="table table-bordered mt-3">
         <thead>
         <tr>
             <th th:text="#{msg.province.id}"></th>
             <th th:text="#{msg.province.code}"></th>
-            <th th:text="#{msg.province.name}"></th>
-            <th th:text="#{msg.province.region}"></th>
+            <th>
+                <a th:href="@{/provinces(name=${name},regionId=${regionId},
+                            sortField='name',
+                            sortDir=${sortField == 'name' and sortDir == 'asc' ? 'desc' : 'asc'})}"
+                   th:text="#{msg.province.name}"></a>
+            </th>
+            <th>
+                <a th:href="@{/provinces(name=${name},regionId=${regionId},
+                            sortField='region.name',
+                            sortDir=${sortField == 'region.name' and sortDir == 'asc' ? 'desc' : 'asc'})}"
+                   th:text="#{msg.province.region}"></a>
+            </th>
             <th th:text="#{msg.province.actions}"></th>
         </tr>
         </thead>
         <tbody>
-        <tr th:each="province : ${listProvinces}">
+        <tr th:each="province : ${pageProvinces.content}">
             <td th:text="${province.id}"></td>
             <td th:text="${province.code}"></td>
             <td th:text="${province.name}"></td>
@@ -49,6 +78,20 @@
         </tr>
         </tbody>
     </table>
+
+    <!-- Controles de paginación: arrastran siempre el filtro y el orden actuales -->
+    <nav th:if="${pageProvinces != null and pageProvinces.totalPages > 1}" aria-label="Paginación de provincias">
+        <ul class="pagination">
+            <li class="page-item" th:each="i : ${#numbers.sequence(0, pageProvinces.totalPages - 1)}"
+                th:classappend="${i == pageProvinces.number} ? 'active'">
+                <a class="page-link"
+                   th:href="@{/provinces(page=${i},size=${pageProvinces.size},
+                               name=${name},regionId=${regionId},
+                               sortField=${sortField},sortDir=${sortDir})}"
+                   th:text="${i + 1}"></a>
+            </li>
+        </ul>
+    </nav>
 
     <!-- Botón para añadir una nueva provincia -->
     <a th:href="@{/provinces/new}" class="btn btn-success mt-3" th:text="#{msg.province.add}"></a>
