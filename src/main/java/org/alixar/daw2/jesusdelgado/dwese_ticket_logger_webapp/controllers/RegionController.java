@@ -109,6 +109,7 @@ public class RegionController {
      * Inserta una nueva región en la base de datos.
      *
      * @param region              Objeto que contiene los datos del formulario.
+     * @param imageFile           Archivo de imagen subido para la región.
      * @param redirectAttributes  Atributos para mensajes flash de redirección.
      * @return Redirección a la lista de regiones.
      */
@@ -150,6 +151,7 @@ public class RegionController {
      * Actualiza una región existente en la base de datos.
      *
      * @param region              Objeto que contiene los datos del formulario.
+     * @param imageFile           Archivo de imagen subido para la región.
      * @param redirectAttributes  Atributos para mensajes flash de redirección.
      * @return Redirección a la lista de regiones.
      */
