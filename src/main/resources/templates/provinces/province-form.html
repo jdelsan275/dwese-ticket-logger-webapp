@@ -5,7 +5,7 @@
 <!-- Incluir el fragmento del header -->
 <header th:replace="~{fragments/header :: header}"></header>
 
-<main class="container contenido">
+<main class="container">
     <h1 th:text="${province.id == null} ? #{msg.province-form.add} : #{msg.province-form.edit}"></h1>
 
     <!-- Muestra un mensaje de error si hay algún problema -->
