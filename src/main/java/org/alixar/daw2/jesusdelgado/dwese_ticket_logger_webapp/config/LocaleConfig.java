@@ -1,7 +1,6 @@
 package org.alixar.daw2.jesusdelgado.dwese_ticket_logger_webapp.config;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.web.servlet.LocaleResolver;
@@ -11,11 +10,9 @@ import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 import org.springframework.web.servlet.i18n.SessionLocaleResolver;
 import java.util.Locale;
 
+@Slf4j
 @Configuration
 public class LocaleConfig implements WebMvcConfigurer {
-    // Logger para registrar eventos en esta clase
-    private static final Logger logger =
-            LoggerFactory.getLogger(LocaleConfig.class);
 
     /**
      * Define el `LocaleResolver` que se usará para almacenar la configuración
@@ -30,7 +27,7 @@ public class LocaleConfig implements WebMvcConfigurer {
     public LocaleResolver localeResolver() {
         SessionLocaleResolver slr = new SessionLocaleResolver();
         slr.setDefaultLocale(Locale.of("es")); // Establece el español como idioma por defecto
-        logger.info("LocaleResolver configurado con el idioma predeterminado: es");
+        log.info("LocaleResolver configurado con el idioma predeterminado: es");
         return slr;
     }
 
@@ -46,7 +43,7 @@ public class LocaleConfig implements WebMvcConfigurer {
     public LocaleChangeInterceptor localeChangeInterceptor() {
         LocaleChangeInterceptor interceptor = new LocaleChangeInterceptor();
         interceptor.setParamName("lang"); // El idioma se cambia con ?lang=es o ?lang=en
-        logger.info("LocaleChangeInterceptor configurado con el parámetro 'lang'");
+        log.info("LocaleChangeInterceptor configurado con el parámetro 'lang'");
         return interceptor;
     }
 
@@ -61,6 +58,6 @@ public class LocaleConfig implements WebMvcConfigurer {
     @Override
     public void addInterceptors(InterceptorRegistry registry) {
         registry.addInterceptor(localeChangeInterceptor());
-        logger.info("LocaleChangeInterceptor registrado en el InterceptorRegistry");
+        log.info("LocaleChangeInterceptor registrado en el InterceptorRegistry");
     }
 }

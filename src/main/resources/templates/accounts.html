@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head ('Ticket Logger - Cuentas')}"></head>
+
+<body class="d-flex flex-column h-100">
+
+<!-- Fragmento del header -->
+<header th:replace="~{fragments/header :: header}"></header>
+
+<!-- Contenido principal con la gestión de cuentas vinculadas -->
+<main class="flex-shrink-0">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h1 th:text="#{accounts.title}"></h1>
+            <a th:href="@{/}" class="btn btn-outline-secondary" th:text="#{accounts.backHome}"></a>
+        </div>
+        <!-- Mensajes de éxito o error al vincular/desvincular -->
+        <div th:if="${message}" class="alert alert-success" role="alert" th:text="${message}"></div>
+        <div th:if="${error}" class="alert alert-danger" role="alert" th:text="${error}"></div>
+        <div class="row g-4">
+            <!-- Columna izquierda: Cuentas ya vinculadas -->
+            <div class="col-md-7">
+                <div class="card">
+                    <div class="card-header fw-semibold" th:text="#{accounts.connected.header}"></div>
+                    <div class="card-body">
+                        <div th:if="${identities.isEmpty()}" class="text-muted"
+                             th:text="#{accounts.connected.empty}"></div>
+                        <div class="list-group list-group-flush" th:if="${!identities.isEmpty()}">
+                            <div th:each="identity : ${identities}"
+                                 class="list-group-item d-flex justify-content-between align-items-center px-0">
+                                <div class="d-flex align-items-center gap-3">
+                                    <img th:src="${identity.avatarUrl != null ? identity.avatarUrl : '/img/avatar-default.svg'}"
+                                         onerror="this.onerror=null;this.src='/img/avatar-default.svg';"
+                                         referrerpolicy="no-referrer"
+                                         alt="Avatar"
+                                         class="rounded-circle"
+                                         width="44" height="44">
+                                    <div>
+                                        <div class="fw-semibold text-capitalize" th:text="${identity.provider}"></div>
+                                        <div class="small text-muted" th:text="${identity.providerUsername}"></div>
+                                        <div class="small text-muted"
+                                             th:if="${identity.email != null and identity.email != identity.providerUsername}"
+                                             th:text="${identity.email}"></div>
+                                    </div>
+                                </div>
+                                <form th:action="@{/accounts/unlink/{id}(id=${identity.id})}" method="post"
+                                      th:data-confirm="#{accounts.unlink.confirm}"
+                                      onsubmit="return confirm(this.getAttribute('data-confirm'));">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger"
+                                            th:disabled="${!user.hasPassword() and identities.size() <= 1}"
+                                            th:title="${!user.hasPassword() and identities.size() <= 1 ? 'Establece una contraseña o vincula otro proveedor antes de desvincular' : ''}"
+                                            th:text="#{accounts.unlink}"></button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- Columna derecha: Vincular nuevos proveedores -->
+            <div class="col-md-5">
+                <div class="card">
+                    <div class="card-header fw-semibold" th:text="#{accounts.add.header}"></div>
+                    <div class="card-body">
+                        <p class="small text-muted" th:text="#{accounts.add.description}"></p>
+                        <div class="d-grid gap-2">
+                            <div th:each="p : ${providers}">
+                                <a th:if="${!linkedProviders.contains(p.id)}"
+                                   th:href="@{/accounts/link/{id}(id=${p.id})}"
+                                   th:class="'btn w-100 ' + ${p.buttonClass}">
+                                    <i th:class="'bi ' + ${p.iconClass} + ' me-2'"></i>
+                                    <span th:text="#{accounts.link(${p.name})}"></span>
+                                </a>
+                                <button th:if="${linkedProviders.contains(p.id)}"
+                                        type="button"
+                                        class="btn btn-outline-secondary w-100" disabled>
+                                    <i th:class="'bi ' + ${p.iconClass} + ' me-2'"></i>
+                                    <span th:text="#{accounts.linked(${p.name})}"></span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- Sección para establecer contraseña local si no existe -->
+                <div class="card mt-4" th:if="${!user.hasPassword()}">
+                    <div class="card-header fw-semibold">
+                        <span th:text="#{accounts.password.header}"></span>
+                    </div>
+                    <div class="card-body">
+                        <p class="small text-muted">
+                            <span th:text="#{accounts.password.description}"></span>
+                        </p>
+                        <form th:action="@{/accounts/password}" method="post">
+                            <div class="mb-2">
+                                <label for="password" class="form-label small" th:text="#{accounts.password.new}"></label>
+                                <input type="password" id="password" name="password" class="form-control form-control-sm" minlength="8" required>
+                            </div>
+                            <div class="mb-3">
+                                <label for="confirmPassword" class="form-label small" th:text="#{accounts.password.confirm}"></label>
+                                <input type="password" id="confirmPassword" name="confirmPassword" class="form-control form-control-sm" minlength="8" required>
+                            </div>
+                            <button type="submit" class="btn btn-sm btn-primary w-100" th:text="#{accounts.password.submit}"></button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<!-- Fragmento del footer -->
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+
+</body>
+</html>

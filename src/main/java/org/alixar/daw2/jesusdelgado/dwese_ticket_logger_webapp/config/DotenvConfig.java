@@ -1,20 +1,18 @@
 package org.alixar.daw2.jesusdelgado.dwese_ticket_logger_webapp.config;
 
 import io.github.cdimascio.dotenv.Dotenv;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.annotation.Configuration;
 
+@Slf4j
 @Configuration
 public class DotenvConfig {
-    // Se crea un logger para la clase utilizando SLF4J para registrar eventos importantes y posibles errores
-    private static final Logger logger = LoggerFactory.getLogger(DotenvConfig.class);
 
     // Bloque estático para inicializar y cargar las variables de entorno del archivo .env
     static {
         try {
             // Registrar en el log un mensaje informativo indicando que el proceso de carga del archivo .env ha comenzado
-            logger.info("Loading environment variables from .env file...");
+            log.info("Loading environment variables from .env file...");
 
             // Configuración y carga del archivo .env usando la librería Dotenv
             Dotenv dotenv = Dotenv.configure().load();
@@ -25,14 +23,14 @@ public class DotenvConfig {
                 System.setProperty(entry.getKey(), entry.getValue());
 
                 // Registrar en el log el valor de cada variable cargada para fines de depuración (nivel DEBUG)
-                logger.debug("Set system property: {} = {}", entry.getKey(), entry.getValue());
+                log.debug("Set system property: {} = {}", entry.getKey(), entry.getValue());
             });
 
             // Registrar en el log un mensaje informativo indicando que el archivo .env se cargó correctamente
-            logger.info(".env file loaded successfully.");
+            log.info(".env file loaded successfully.");
         } catch (Exception e) {
             // Si ocurre alguna excepción durante el proceso de carga del archivo .env, se captura y se registra un mensaje de error
-            logger.error("Failed to load .env file", e);
+            log.error("Failed to load .env file", e);
         }
     }
 }

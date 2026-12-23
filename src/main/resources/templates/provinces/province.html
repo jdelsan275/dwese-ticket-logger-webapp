@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head th:replace="~{fragments/head :: head('Ticket Logger - Listado de Provincias')}"></head>
 <body>
 
@@ -54,7 +54,7 @@
                             sortDir=${sortField == 'region.name' and sortDir == 'asc' ? 'desc' : 'asc'})}"
                    th:text="#{msg.province.region}"></a>
             </th>
-            <th th:text="#{msg.province.actions}"></th>
+            <th sec:authorize="hasAnyRole('MANAGER','ADMIN')" th:text="#{msg.province.actions}"></th>
         </tr>
         </thead>
         <tbody>
@@ -63,11 +63,11 @@
             <td th:text="${province.code}"></td>
             <td th:text="${province.name}"></td>
             <td th:text="${province.region.name}"></td>
-            <td>
+            <td sec:authorize="hasAnyRole('MANAGER','ADMIN')">
                 <!-- Botón para editar -->
-                <a th:href="@{/provinces/edit(id=${province.id})}" class="btn btn-primary btn-sm" th:text="#{msg.province.edit}"></a>
+                <a sec:authorize="hasAnyRole('MANAGER','ADMIN')" th:href="@{/provinces/edit(id=${province.id})}" class="btn btn-primary btn-sm" th:text="#{msg.province.edit}"></a>
                 <!-- Botón para eliminar -->
-                <form th:action="@{/provinces/delete}" method="post" class="d-inline">
+                <form sec:authorize="hasRole('ADMIN')" th:action="@{/provinces/delete}" method="post" class="d-inline">
                     <input type="hidden" name="id" th:value="${province.id}"/>
                     <button type="submit" class="btn btn-danger btn-sm"
                             th:attr="data-confirm=#{msg.province.confirm}"
@@ -94,7 +94,7 @@
     </nav>
 
     <!-- Botón para añadir una nueva provincia -->
-    <a th:href="@{/provinces/new}" class="btn btn-success mt-3" th:text="#{msg.province.add}"></a>
+    <a sec:authorize="hasAnyRole('MANAGER','ADMIN')" th:href="@{/provinces/new}" class="btn btn-success mt-3" th:text="#{msg.province.add}"></a>
     <!-- Volver a la página principal -->
     <a href="#" th:href="@{/}" class="btn btn-secondary mt-3" th:text="#{msg.province.returnback}"></a>
 </main>

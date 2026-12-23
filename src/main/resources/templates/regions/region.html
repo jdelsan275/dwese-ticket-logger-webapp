@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head th:replace="~{fragments/head :: head ('Ticket Logger - Listado de Comunidades Autónomas')}"></head>
 <body>
 
@@ -22,7 +22,7 @@
             <th th:text="#{msg.region.code}"></th>
             <th th:text="#{msg.region.name}"></th>
             <th th:text="#{msg.region.image}"></th>
-            <th th:text="#{msg.region.actions}"></th>
+            <th sec:authorize="hasAnyRole('MANAGER','ADMIN')" th:text="#{msg.region.actions}"></th>
         </tr>
         </thead>
         <tbody>
@@ -37,11 +37,11 @@
                      style="width: 100px; height: 100px; object-fit: cover;" />
                 <span th:if="${region.image == null}" th:text="#{msg.region.noImage}"></span>
             </td>
-            <td>
+            <td sec:authorize="hasAnyRole('MANAGER','ADMIN')">
                 <!-- Botón para editar -->
-                <a th:href="@{/regions/edit(id=${region.id})}" class="btn btn-primary btn-sm" th:text="#{msg.region.edit}"></a>
+                <a sec:authorize="hasAnyRole('MANAGER','ADMIN')" th:href="@{/regions/edit(id=${region.id})}" class="btn btn-primary btn-sm" th:text="#{msg.region.edit}"></a>
                 <!-- Botón para eliminar -->
-                <form th:action="@{/regions/delete}" method="post" class="d-inline">
+                <form sec:authorize="hasRole('ADMIN')" th:action="@{/regions/delete}" method="post" class="d-inline">
                     <input type="hidden" name="id" th:value="${region.id}"/>
                     <button type="submit" class="btn btn-danger btn-sm"
                             th:attr="data-confirm=#{msg.region.confirm}"
@@ -55,7 +55,7 @@
     </table>
 
     <!-- Botón para añadir una nueva región -->
-    <a th:href="@{/regions/new}" class="btn btn-success mt-3" th:text="#{msg.region.add}"></a>
+    <a sec:authorize="hasAnyRole('MANAGER','ADMIN')" th:href="@{/regions/new}" class="btn btn-success mt-3" th:text="#{msg.region.add}"></a>
 
     <!-- Volver a la página principal -->
     <a href="#" th:href="@{/}" class="btn btn-secondary mt-3" th:text="#{msg.region.returnback}"></a>

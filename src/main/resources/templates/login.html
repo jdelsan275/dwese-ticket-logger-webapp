@@ -13,6 +13,14 @@
         <h1 th:text="#{spring.security.ui.login.title}"></h1>
         <div class="row justify-content-center">
             <div class="col-md-6">
+                <!-- Mensajes de estado y error -->
+                <div th:if="${param.error}" class="alert alert-danger" role="alert"
+                     th:text="#{login.error.invalid}"></div>
+                <div th:if="${param.logout}" class="alert alert-success" role="alert"
+                     th:text="#{login.logout.success}"></div>
+                <div th:if="${loginError}" class="alert alert-danger" role="alert"
+                     th:text="${loginError}"></div>
+                <!-- Formulario de login -->
                 <form th:action="@{/login}" method="post" class="form-signin">
                     <!-- Campo de usuario -->
                     <div class="form-group mb-3">
@@ -34,6 +42,22 @@
                     <button class="btn btn-primary w-100" type="submit"
                             th:text="#{spring.security.ui.login.submit}"></button>
                 </form>
+                <!-- Proveedores OAuth2 activos -->
+                <div th:if="${providers != null and !providers.isEmpty()}" class="mt-4">
+                    <div class="d-flex align-items-center mb-3">
+                        <hr class="flex-grow-1">
+                        <span class="px-3 text-muted small" th:text="#{login.oauth2.divider}"></span>
+                        <hr class="flex-grow-1">
+                    </div>
+                    <div class="d-grid gap-2">
+                        <a th:each="p : ${providers}"
+                           th:href="@{/oauth2/authorization/{id}(id=${p.id})}"
+                           th:class="'btn ' + ${p.buttonClass}">
+                            <i th:class="'bi ' + ${p.iconClass} + ' me-2'"></i>
+                            <span th:text="#{login.oauth2.continue(${p.name})}"></span>
+                        </a>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
