@@ -1,7 +1,6 @@
 package org.alixar.daw2.jesusdelgado.dwese_ticket_logger_webapp.services;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
@@ -14,10 +13,9 @@ import java.nio.file.Paths;
 import java.util.List;
 import java.util.UUID;
 
+@Slf4j
 @Service
 public class FileStorageService {
-
-    private static final Logger logger = LoggerFactory.getLogger(FileStorageService.class);
 
     // Variable de entorno para la ruta de almacenamiento
     @Value("${UPLOAD_PATH}")
@@ -36,7 +34,7 @@ public class FileStorageService {
             // Generar un nombre único para el archivo
             String fileExtension = getFileExtension(file.getOriginalFilename());
             if (!EXTENSIONES_PERMITIDAS.contains(fileExtension.toLowerCase())) {
-                logger.error("Extensión de archivo no permitida: {}", fileExtension);
+                log.error("Extensión de archivo no permitida: {}", fileExtension);
                 return null;
             }
             String uniqueFileName = UUID.randomUUID() + "." + fileExtension;
@@ -50,10 +48,10 @@ public class FileStorageService {
             // Guardar el archivo en la ruta
             Files.write(filePath, file.getBytes());
 
-            logger.info("Archivo {} guardado con éxito.", uniqueFileName);
+            log.info("Archivo {} guardado con éxito.", uniqueFileName);
             return uniqueFileName; // Devolver el nombre del archivo para guardarlo en la base de datos
         } catch (IOException e) {
-            logger.error("Error al guardar el archivo: {}", e.getMessage());
+            log.error("Error al guardar el archivo: {}", e.getMessage());
             return null;
         }
     }
@@ -67,9 +65,9 @@ public class FileStorageService {
         try {
             Path filePath = Paths.get(uploadPath, fileName);
             Files.deleteIfExists(filePath);
-            logger.info("Archivo {} eliminado con éxito.", fileName);
+            log.info("Archivo {} eliminado con éxito.", fileName);
         } catch (IOException e) {
-            logger.error("Error al eliminar el archivo {}: {}", fileName, e.getMessage());
+            log.error("Error al eliminar el archivo {}: {}", fileName, e.getMessage());
         }
     }
 

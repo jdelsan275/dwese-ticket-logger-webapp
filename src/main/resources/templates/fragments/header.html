@@ -14,19 +14,51 @@
                         <a class="nav-link" aria-current="page" href="#"
                            th:href="@{/}" th:text="#{msg.home}"></a>
                     </li>
-                    <li class="nav-item">
+                    <li class="nav-item" sec:authorize="isAuthenticated()">
                         <a class="nav-link" href="#"
                            th:href="@{/regions}" th:text="#{msg.regions}"></a>
                     </li>
-                    <li class="nav-item">
+                    <li class="nav-item" sec:authorize="isAuthenticated()">
                         <a class="nav-link" href="#"
                            th:href="@{/provinces}" th:text="#{msg.provinces}"></a>
                     </li>
                 </ul>
+                <!-- Avatar por defecto + Saludo con username enlazado a /accounts -->
                 <div class="d-flex flex-column flex-md-row align-items-md-center gap-3">
-                <span class="navbar-text" sec:authorize="isAuthenticated()">
-                    Bienvenido, <span sec:authentication="name"></span>
-                </span>
+                    <ul class="navbar-nav me-3" sec:authorize="isAuthenticated()">
+                        <li class="nav-item">
+                            <a class="nav-link d-flex align-items-center gap-2"
+                               th:href="@{/accounts}"
+                               th:title="#{nav.accounts}">
+                                <img th:src="${session.userAvatar != null and !#strings.isEmpty(session.userAvatar) ? session.userAvatar : '/img/avatar-default.svg'}"
+                                     onerror="this.onerror=null;this.src='/img/avatar-default.svg';"
+                                     referrerpolicy="no-referrer"
+                                     alt="Avatar"
+                                     class="rounded-circle border border-secondary"
+                                     width="30" height="30"
+                                     style="object-fit: cover;">
+                                <span>
+                                    <span th:text="#{msg.nav.welcome}">Bienvenido</span>,
+                                    <span class="fw-semibold text-white" sec:authentication="name"></span>
+                                </span>
+                            </a>
+                        </li>
+                    </ul>
+                    <!-- Botones de Login y Logout -->
+                    <ul class="navbar-nav ms-auto mb-2 mb-md-0 align-items-center gap-2">
+                        <!-- Mostrar enlace de login si el usuario no está autenticado -->
+                        <li class="nav-item" sec:authorize="!isAuthenticated()">
+                            <a class="btn btn-sm btn-success" th:href="@{/login}">Login</a>
+                        </li>
+                        <!-- Mostrar enlace de logout si el usuario está autenticado -->
+                        <li class="nav-item" sec:authorize="isAuthenticated()">
+                            <a class="btn btn-sm btn-danger" th:href="@{/logout}"
+                               onclick="event.preventDefault(); document.getElementById('logout-form').submit();">
+                                Logout
+                            </a>
+                            <form id="logout-form" th:action="@{/logout}" method="post" style="display: none;"></form>
+                        </li>
+                    </ul>
                     <form method="get" class="d-flex">
                         <!-- Si el parámetro id no es nulo, se incluye un campo oculto con el valor del id
                          para mantenerlo en la URL para que no se pierda al cambiar el idioma -->
@@ -36,19 +68,6 @@
                             <option value="en" th:selected="${#locale.language == 'en'}">English</option>
                         </select>
                     </form>
-                    <!-- Botones de Login y Logout -->
-                    <ul class="navbar-nav mb-2 mb-md-0">
-                        <!-- Mostrar enlace de login si el usuario no está autenticado -->
-                        <li class="nav-item" sec:authorize="!isAuthenticated()">
-                            <a class="nav-link" th:href="@{/login}">Login</a>
-                        </li>
-                        <!-- Mostrar enlace de logout si el usuario está autenticado -->
-                        <li class="nav-item" sec:authorize="isAuthenticated()">
-                            <a class="nav-link" th:href="@{/logout}"
-                               onclick="event.preventDefault(); document.getElementById('logout-form').submit();">Logout</a>
-                            <form id="logout-form" th:action="@{/logout}" method="post" style="display: none;"></form>
-                        </li>
-                    </ul>
                 </div>
             </div>
         </div>
